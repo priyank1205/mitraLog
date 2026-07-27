@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "skipLibCheck": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": false,
+    "outDir": "/private/tmp/weekend-meetup-map-test",
+    "rootDir": "./src"
+  },
+  "include": ["src/services/googleMapsLinks.ts", "src/services/googleMapsLinks.test.ts", "src/services/tableMatrix.ts", "src/services/tableMatrix.test.ts", "src/types.ts"]
+}
