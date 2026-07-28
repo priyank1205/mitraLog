@@ -1,0 +1,84 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API (captured live, Indiranagar sports query)",
+  "elements": [
+    {
+      "type": "node",
+      "id": 2127083897,
+      "lat": 12.9605462,
+      "lon": 77.6483282,
+      "tags": {
+        "leisure": "sports_centre",
+        "name": "Ameoba Bowling Alley"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3369909139,
+      "lat": 12.9758453,
+      "lon": 77.636445,
+      "tags": {
+        "leisure": "sports_centre",
+        "name": "Stay Fit"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3370054594,
+      "lat": 12.9782563,
+      "lon": 77.6447177,
+      "tags": {
+        "leisure": "sports_centre",
+        "name": "Healing Arts Centre"
+      }
+    },
+    {
+      "type": "way",
+      "id": 166560438,
+      "center": {
+        "lat": 12.9644769,
+        "lon": 77.6370815
+      },
+      "tags": {
+        "amenity": "community_centre",
+        "leisure": "sports_centre",
+        "name": "Domlur Club"
+      }
+    },
+    {
+      "type": "way",
+      "id": 340241107,
+      "center": {
+        "lat": 12.9821166,
+        "lon": 77.6339772
+      },
+      "tags": {
+        "leisure": "pitch",
+        "name": "The Bull Ring Arena"
+      }
+    },
+    {
+      "type": "way",
+      "id": 343683116,
+      "center": {
+        "lat": 12.9723706,
+        "lon": 77.6439481
+      },
+      "tags": {
+        "leisure": "pitch",
+        "name": "Indiranagar Club Tennis Courts"
+      }
+    },
+    {
+      "type": "way",
+      "id": 28444336,
+      "center": {
+        "lat": 12.9595554,
+        "lon": 77.6402212
+      },
+      "tags": {
+        "leisure": "pitch"
+      }
+    }
+  ]
+}

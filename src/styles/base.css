@@ -1,0 +1,116 @@
+/* Self-hosted so the display face is not an external request that can fail or
+   silently fall back. Latin subset of the variable font, 67KB. SIL Open Font
+   License. Before this it fell back to Georgia. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fraunces-latin.woff2') format('woff2');
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html {
+    /* Stops iOS inflating text in landscape, which broke the metric row. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: var(--t-body);
+    line-height: var(--leading-body);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--paper-200);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: var(--t-control);
+    line-height: var(--leading-snug);
+  }
+
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+
+  /* One focus treatment everywhere, on a token that both surface contexts
+     redefine, so the ring is visible on night chrome and on paper without any
+     component having to think about it.
+
+     The radius is here rather than in the halo rule below, and deliberately in
+     a layer any component can beat: it is a default for elements that have no
+     shape of their own, and a pill-shaped chip must keep its pill when it is
+     focused. */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  a { color: var(--accent); }
+
+  h1, h2, h3 {
+    font-family: var(--font-figure);
+    font-optical-sizing: auto;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-figure);
+    margin: 0;
+  }
+
+  p { margin: 0; }
+
+  .leaflet-control-attribution {
+    background: color-mix(in srgb, var(--night-900) 82%, transparent) !important;
+    color: var(--night-300) !important;
+    font: var(--t-fine) / var(--leading-snug) var(--font-ui) !important;
+  }
+  .leaflet-control-attribution a { color: var(--accent) !important; }
+
+  /* Leaflet ships 30px zoom buttons. This is a one-handed map, so they go to
+     the same 44px minimum as everything else that can be tapped. */
+  .leaflet-control-zoom a {
+    width: var(--target) !important;
+    height: var(--target) !important;
+    line-height: var(--target) !important;
+    font-size: var(--t-lead) !important;
+    background: var(--paper-100) !important;
+    color: var(--paper-900) !important;
+    border-color: var(--paper-300) !important;
+  }
+}
+
+/* The other half of the focus ring, and the half that has to win.
+
+   Much of the focusable interface floats over map tiles: the chips, the mode
+   toggle, the dock buttons, the markers, Leaflet's own zoom control. The 2px
+   offset above leaves whatever is behind the control showing through the gap,
+   so on a pale arterial road the lime ring was 1.2:1 against its own
+   surroundings, and a focus indicator you cannot find is the same as not having
+   one. Filling that gap with the surface colour gives the ring a dark inner
+   edge it carries with it, and costs no more room than the offset already took.
+
+   Alone at the end of the file and in its own layer, because components set
+   box-shadow on things that can be focused: the log button has a drop shadow
+   and sits directly over the map, which is exactly the case this exists for,
+   and from the base layer it would have been the one element to miss out. */
+@layer utilities {
+  :focus-visible {
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+}

@@ -1,21 +1,29 @@
-import { toGoogleMapsDirUrl, toGoogleMapsSearchUrl } from './googleMapsLinks.js'
+import { describe, expect, it } from 'vitest'
+import { toGoogleMapsDirUrl, toGoogleMapsSearchUrl } from './googleMapsLinks'
 
 const bengaluruHome = { lat: 12.971599, lng: 77.594566 }
 const bengaluruVenue = { lat: 12.935192, lng: 77.624481 }
 
-function expectEqual(actual: string | null, expected: string, message: string) {
-  if (actual !== expected) throw new Error(`${message}\nExpected: ${expected}\nReceived: ${actual}`)
-}
+// Google Maps is a plain link handoff only. Coordinate order is the thing worth
+// pinning: lat,lng reversed still produces a valid looking link that navigates
+// somewhere in the Arabian Sea.
+describe('toGoogleMapsDirUrl', () => {
+  it('writes origin and destination as latitude,longitude', () => {
+    const url = new URL(toGoogleMapsDirUrl({ origin: bengaluruHome, destination: bengaluruVenue }))
+    expect(url.searchParams.get('origin')).toBe('12.971599,77.594566')
+    expect(url.searchParams.get('destination')).toBe('12.935192,77.624481')
+    expect(url.searchParams.get('travelmode')).toBe('driving')
+  })
 
-const homeUrl = new URL(toGoogleMapsDirUrl({ origin: bengaluruHome, destination: bengaluruVenue }))
-expectEqual(homeUrl.searchParams.get('origin'), '12.971599,77.594566', 'Google Maps origin must use Bengaluru latitude,longitude order.')
-expectEqual(homeUrl.searchParams.get('destination'), '12.935192,77.624481', 'Google Maps destination must use Bengaluru latitude,longitude order.')
-expectEqual(homeUrl.searchParams.get('travelmode'), 'driving', 'Google Maps directions must use driving mode.')
+  it('omits origin entirely for a from-here link', () => {
+    const url = new URL(toGoogleMapsDirUrl({ destination: bengaluruVenue }))
+    expect(url.searchParams.has('origin')).toBe(false)
+  })
+})
 
-const currentLocationUrl = new URL(toGoogleMapsDirUrl({ destination: bengaluruVenue }))
-if (currentLocationUrl.searchParams.has('origin')) throw new Error('Current-location Google Maps links must omit the origin parameter entirely.')
-
-const venueUrl = new URL(toGoogleMapsSearchUrl(bengaluruVenue))
-expectEqual(venueUrl.searchParams.get('query'), '12.935192,77.624481', 'Google Maps venue search must use Bengaluru latitude,longitude order.')
-
-console.log('Google Maps link coordinate-order tests passed.')
+describe('toGoogleMapsSearchUrl', () => {
+  it('writes the query as latitude,longitude', () => {
+    const url = new URL(toGoogleMapsSearchUrl(bengaluruVenue))
+    expect(url.searchParams.get('query')).toBe('12.935192,77.624481')
+  })
+})

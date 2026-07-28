@@ -55,7 +55,7 @@ class RequestQueue {
     this.busy = true
     this.emit()
     const wait = Math.max(0, MINIMUM_GAP_MS - (Date.now() - this.lastStart))
-    if (wait) await new Promise((resolve) => window.setTimeout(resolve, wait))
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait))
     this.lastStart = Date.now()
     try {
       if (job.cancelled) throw new DOMException('Request cancelled', 'AbortError')

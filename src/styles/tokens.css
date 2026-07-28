@@ -1,0 +1,141 @@
+/* The design system's vocabulary. Every value the interface uses is named here
+   and nowhere else. What this replaced was 81 loose hex literals, of which four
+   were tokens, and 45 of 57 font sizes between 8px and 11px in an app whose
+   stated principle is mobile first and one handed.
+
+   Colour tokens are gated by src/design/tokens.test.ts, which reads this file
+   and computes real WCAG ratios for the pairs the interface actually puts
+   together. A value edited here fails there before it reaches anyone. */
+
+/* Layer order is declared by src/styles.css, which is the entry point. */
+@layer tokens {
+  :root {
+    /* ---- Type ------------------------------------------------------------
+       Two faces. A system sans for the interface, which costs zero bytes and
+       renders better at 15px than anything we could ship, and Fraunces for
+       figures, which is already self hosted and does the expressive work.
+       Monospace as the interface face was the single biggest reason this read
+       as a developer tool rather than something you use with friends. */
+    --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-figure: 'Fraunces', Georgia, serif;
+
+    --t-fine: 12px;     /* attribution and legal, and nothing else */
+    --t-sm: 13px;       /* metadata, secondary labels */
+    --t-body: 15px;     /* default, buttons, list items */
+    --t-lead: 17px;     /* venue name, sheet subheads */
+    --t-title: 22px;    /* sheet titles */
+    --t-figure: 30px;   /* per person minutes */
+    --t-hero: 48px;     /* the worst trip, the payload of the whole app */
+
+    /* Form controls sit at 16px whatever the surrounding size, because iOS
+       Safari zooms the viewport when a focused input is smaller than that.
+       On a one handed flow that lurch is worse than the extra pixel. */
+    --t-control: 16px;
+
+    --leading-tight: 1.15;
+    --leading-snug: 1.35;
+    --leading-body: 1.55;
+
+    --tracking-figure: -0.03em;
+    --tracking-label: 0.06em;
+
+    /* ---- Space -----------------------------------------------------------
+       4px base. Nothing in the interface uses a gap that is not on this scale. */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 48px;
+
+    /* Every interactive target, without exception. */
+    --target: 44px;
+
+    /* ---- Colour ----------------------------------------------------------
+       Two six step families. Night carries the map chrome and the shell, paper
+       carries the verdict, so the answer arrives on a different material from
+       the machinery that produced it. */
+    --night-900: #0e140f;
+    --night-800: #141b15;
+    --night-700: #1c251d;
+    --night-600: #2a362b;
+    /* Lightened from #3f4e40 in the phase 7 contrast re-run. This step is not
+       decoration: it is the border of every input and every secondary button,
+       and a secondary button's fill sits 1.06:1 from the surface behind it, so
+       the border is the only thing saying where the control is. At the old
+       value that boundary was 1.98:1 against its own fill, where WCAG 1.4.11
+       asks 3:1 of anything required to identify a component. Same hue, more
+       light. src/design/tokens.test.ts holds it there now. */
+    --night-500: #5f7460;
+    --night-300: #8c9a8a;
+    --night-100: #d7dece;
+
+    --paper-900: #1a2118;
+    --paper-700: #4e5a49;
+    --paper-500: #778171;   /* darkened from #8c9885, same reason as --night-500 */
+    --paper-300: #cbd4ba;
+    --paper-200: #e4e9d2;
+    --paper-100: #f2f5e3;
+    --paper-050: #fbfcf2;
+
+    --lime-900: #17250f;
+    --lime-700: #3e5c1e;
+    --lime-400: #c7e870;
+    --lime-200: #deefb0;
+
+    --danger-600: #a8402f;
+    --danger-300: #f0a899;
+    --danger-100: #f3dcd6;
+
+    /* ---- Shape and depth ------------------------------------------------- */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 22px;
+    --radius-pill: 999px;
+
+    --shadow-float: 0 4px 12px rgba(0, 0, 0, 0.28);
+    --shadow-panel: 0 -7px 30px rgba(0, 0, 0, 0.3);
+    --shadow-raised: 0 8px 28px rgba(0, 0, 0, 0.25);
+
+    --duration-fast: 140ms;
+    --duration: 220ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+
+    /* ---- Semantic aliases -------------------------------------------------
+       Components name these, never the families above. The default context is
+       night: the chrome floats over the map, and dark chrome on a light ground
+       is what keeps the two apart. */
+    --surface: var(--night-900);
+    --surface-raised: var(--night-800);
+    --surface-inset: var(--night-700);
+    --text: var(--night-100);
+    --text-muted: var(--night-300);
+    --line: var(--night-600);
+    --line-strong: var(--night-500);
+    --accent: var(--lime-400);
+    --accent-ink: var(--lime-900);
+    --danger-ink: var(--danger-300);
+    --focus: var(--lime-400);
+  }
+
+  /* Switching material switches the whole vocabulary, so a component written
+     once against these names is correct on both. This is the mechanism that
+     keeps the paper panel from having its own private set of hex literals,
+     which is how the two disjoint colour systems happened the first time. */
+  [data-surface='paper'] {
+    --surface: var(--paper-100);
+    --surface-raised: var(--paper-050);
+    --surface-inset: var(--paper-200);
+    --text: var(--paper-900);
+    --text-muted: var(--paper-700);
+    --line: var(--paper-300);
+    --line-strong: var(--paper-500);
+    --accent: var(--lime-700);
+    --accent-ink: var(--paper-050);
+    --danger-ink: var(--danger-600);
+    --focus: var(--lime-700);
+  }
+}

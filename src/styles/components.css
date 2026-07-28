@@ -1,0 +1,1518 @@
+@layer components {
+  /* ======================================================================
+     Primitives
+     ====================================================================== */
+
+  /* One button recipe. The remaining bespoke selectors are listed alongside .btn
+     rather than given their own copy of the rules, so there is a single place
+     where a button's size, shape and target area are decided. What is left
+     belongs to the dock and to the suggest controls, which are rebuilt in the
+     next phase; the sheets and the plan card go through the Button primitive. */
+  .btn,
+  .suggest-button,
+  .log-button,
+  .share-button,
+  .floating-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    padding: 0 var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--t-body);
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+    transition: background var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+  }
+
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+
+  .btn-primary,
+  .suggest-button,
+  .log-button {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: transparent;
+  }
+
+  .btn-secondary,
+  .share-button,
+  .floating-actions button {
+    background: var(--surface-raised);
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+
+  .btn-danger {
+    background: var(--danger-600);
+    color: var(--paper-050);
+    border-color: transparent;
+  }
+
+  .btn:disabled,
+  .log-button:disabled,
+  .suggest-button:disabled {
+    opacity: 0.5;
+  }
+  .suggest-button.is-working:disabled { cursor: progress; opacity: 0.75; }
+
+  .btn-sm {
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    font-size: var(--t-sm);
+  }
+
+  /* A quiet button that reads as a link but keeps a real target area. */
+  .btn-link,
+  .link-action,
+  .deep-search button {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: var(--t-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---- Field ---------------------------------------------------------- */
+  .field { display: grid; gap: var(--space-1); }
+  .field-label {
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+  .field input,
+  .field select,
+  .sheet-form input,
+  .suggest-controls select {
+    width: 100%;
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: var(--t-control);
+  }
+  .field input::placeholder { color: var(--text-muted); }
+
+  /* Native control furniture inherits the page's colour scheme, and the page
+     never tells it which one it is on. Without this Chrome opens a white
+     calendar over a night map and draws the search field's clear button in
+     default blue on near black. */
+  .plan-card input { color-scheme: dark; }
+
+  .field-hint,
+  .field-error {
+    margin: 0 !important;
+    font-size: var(--t-sm);
+    line-height: var(--leading-snug);
+  }
+  .field-hint { color: var(--text-muted); }
+  .field-error { color: var(--danger-ink); }
+
+  /* ---- Metric ---------------------------------------------------------
+     The minutes are the payload of the whole app, so the figure carries the
+     display face and the label stays out of its way. */
+  .metric { display: grid; gap: var(--space-1); min-width: 0; }
+  .metric-label {
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+  }
+  .metric-value {
+    font-family: var(--font-figure);
+    font-optical-sizing: auto;
+    font-size: var(--t-title);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-figure);
+    color: var(--text);
+  }
+  .metric-hero .metric-value {
+    font-size: var(--t-hero);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+  }
+
+  /* ---- Chip -----------------------------------------------------------
+     Friend colour rides on a swatch rather than on the text. The palette
+     spends its lightness range to stay separable for a dichromat, which means
+     the darker entries clear 3:1 as a shape but not 4.5:1 as type. Colouring
+     the label would have quietly made four of the ten unreadable. */
+  .chip {
+    /* Never squeezed. The row scrolls, so a chip that shrinks to fit is a chip
+       whose figure wraps under its initial inside a 44px circle. */
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    min-width: var(--target);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--night-900) 88%, transparent);
+    color: var(--text);
+    font-size: var(--t-body);
+    transition: background var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+  }
+  .chip-swatch {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--friend);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+  }
+  .chip-initial { font-weight: 600; }
+  .chip-name { display: none; font-size: var(--t-sm); color: var(--text-muted); }
+  .chip:active { transform: scale(0.96); }
+
+  /* Minutes above or below an even share. The sign carries the meaning, not a
+     colour: the active chip is already filled with the friend's own colour, and
+     a second colour on top of it would be both unreadable and a claim this
+     palette has no channel left to make. */
+  .chip-offset {
+    flex: 0 0 auto;
+    padding-left: var(--space-1);
+    border-left: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
+    font-family: var(--font-figure);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The whole group, when there is not one yet. It is a chip because it stands
+     exactly where the people would be. */
+  .chip-empty {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--night-900) 88%, transparent);
+    color: var(--text);
+    font-size: var(--t-body);
+    white-space: nowrap;
+  }
+
+  .chip.is-active {
+    background: var(--friend);
+    border-color: var(--friend);
+    color: var(--friend-ink);
+  }
+  /* On a filled chip the whole shape is already the colour, so the swatch has
+     nothing left to say. It keeps its space rather than being removed, because
+     collapsing it would shift the row every time somebody is toggled. */
+  .chip.is-active .chip-swatch { visibility: hidden; }
+  .chip.is-active .chip-name { color: inherit; opacity: 0.8; }
+
+  /* ======================================================================
+     Map
+     ====================================================================== */
+  /* The ground under a tile that has not loaded yet. It matches the treated
+     tile rather than the shell, so a pan into new territory does not flash
+     dark. */
+  .map-canvas { position: absolute; inset: 0; z-index: 0; background: var(--paper-200); }
+  .map-canvas.is-picking { cursor: crosshair; }
+
+  /* The tiles stay light and are pushed back by taking their colour out, not
+     their lightness. Route colour is still the most saturated thing on screen,
+     which is what the friend palette needs, but the map underneath reads as a
+     map: street names and labels keep the contrast OSM drew them with, and the
+     ground is a paper the verdict panel already belongs to.
+
+     Desaturating alone leaves a cold photocopy grey, so a little sepia and a
+     turn toward the palette's green warms it back to the paper family. */
+  .leaflet-tile {
+    filter: saturate(0.28) brightness(1.02) contrast(0.94) sepia(0.16) hue-rotate(22deg);
+  }
+  .leaflet-control-attribution {
+    background: color-mix(in srgb, var(--night-900) 78%, transparent) !important;
+    color: var(--night-100) !important;
+    font: var(--t-fine) / 1.4 var(--font-ui) !important;
+  }
+  .leaflet-control-attribution a { color: var(--lime-400) !important; }
+  .leaflet-control-zoom a {
+    background: var(--paper-100) !important;
+    color: var(--paper-900) !important;
+    border-color: var(--paper-300) !important;
+  }
+
+  .friend-marker-wrap,
+  .rank-marker-wrap,
+  .venue-marker-wrap { background: transparent; border: 0; }
+
+  .friend-marker {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50% 50% 50% 6%;
+    transform: rotate(-45deg);
+    background: var(--marker);
+    color: var(--marker-ink);
+    border: 3px solid var(--paper-050);
+    box-shadow: var(--shadow-float);
+    font: 600 var(--t-body) / 1 var(--font-ui);
+  }
+  .friend-marker i { font-style: normal; transform: rotate(45deg); }
+
+  .venue-marker {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--lime-400);
+    color: var(--lime-900);
+    border: 3px solid var(--paper-050);
+    font: var(--t-figure) / 1 var(--font-figure);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* The dark casing under each route is what lets the palette spend its
+     lightness range. A friend colour is measured against night, not against
+     whatever the tile happens to be, so the darker half of the palette stays
+     legible where it crosses a pale road. */
+  .route-casing { opacity: 0.55; }
+  .route-line { animation: route-draw 0.32s ease both; }
+  @keyframes route-draw {
+    from { stroke-dasharray: 10 12; stroke-dashoffset: 170; opacity: 0.15; }
+    to { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0.9; }
+  }
+
+  /* Colour is never the only channel: every route carries its owner's initial
+     at the midpoint, the way a transit map labels its lines. */
+  .route-label {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--marker);
+    color: var(--marker-ink);
+    border: 2px solid var(--night-900);
+    font: 600 var(--t-fine) / 1 var(--font-ui);
+  }
+
+  /* Where we looked, at the radius we looked in. It arrives about two seconds
+     into a search that takes twenty five, which is the whole reason the pipeline
+     reports its stages: from here on the wait has something true in it. */
+  .middle-zone { animation: middle-in var(--duration) var(--ease) both; }
+  @keyframes middle-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Rank as a number, not as an area. These were circles whose radius encoded
+     rank, so the best candidate claimed a 480m disc around a building with a
+     door: a spatial claim that nothing on the ground supported. */
+  .rank-marker {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin: 2px;
+    border-radius: 50%;
+    background: var(--paper-050);
+    color: var(--paper-900);
+    border: 2px solid var(--night-900);
+    box-shadow: var(--shadow-float);
+    font: 650 var(--t-body) / 1 var(--font-figure);
+    transition: transform var(--duration-fast) var(--ease);
+  }
+  .rank-marker.is-focused {
+    background: var(--lime-400);
+    color: var(--lime-900);
+    border-color: var(--paper-050);
+    transform: scale(1.2);
+  }
+
+  /* ======================================================================
+     Top bar
+     ====================================================================== */
+  .topbar {
+    position: absolute;
+    z-index: 3;
+    top: var(--space-3);
+    left: var(--space-3);
+    right: var(--space-3);
+    display: flex;
+    gap: var(--space-2);
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .chips { display: flex; gap: var(--space-1); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .mode-toggle {
+    flex: 0 0 auto;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--night-900) 90%, transparent);
+  }
+  .mode-toggle button,
+  .origin-toggle button {
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+  .mode-toggle button.selected,
+  .origin-toggle button.selected { background: var(--accent); color: var(--accent-ink); }
+
+  /* ---- The sample label -------------------------------------------------
+     The app opens on five people who do not exist, so it says so, for as long
+     as any of them is still there. One line and one fixed height, because the
+     card below is positioned from the top edge and has to know how far down to
+     start. */
+  :root { --sample-h: calc(var(--target) + var(--space-2)); }
+
+  .sample-strip {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--target) + var(--space-5));
+    left: var(--space-3);
+    right: var(--space-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    height: var(--target);
+    padding-left: var(--space-3);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--night-900) 92%, transparent);
+  }
+  .sample-strip b {
+    overflow: hidden;
+    color: var(--accent);
+    font-size: var(--t-body);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* A full height target rather than a 36px one. This is the tap that replaces
+     the demo with a real group, and it is on the first screen anybody sees. */
+  .sample-strip button {
+    flex: 0 0 auto;
+    min-height: var(--target);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--t-body);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ======================================================================
+     The plan card: when, and where
+     ====================================================================== */
+  .action-card {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--target) + var(--space-5));
+    left: var(--space-3);
+    right: var(--space-3);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--night-900) 94%, transparent);
+    box-shadow: var(--shadow-raised);
+  }
+  /* The label pushes the card down rather than sitting on top of it. */
+  main.has-sample .action-card { top: calc(var(--target) + var(--space-5) + var(--sample-h)); }
+  /* Stops where the dock starts. DetentPanel publishes --dock-h because it is
+     the only thing that knows how tall the dock is at this moment, and a fixed
+     guess here is exactly the bug that put the pin button under the Group and
+     Places buttons. The floor is for a phone turned sideways, where the honest
+     answer is that the card scrolls. */
+  .plan-card {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-3);
+  }
+  /* Both cards hold a decision, so both stop where the dock starts and scroll
+     inside what is left. The floor is for a phone turned sideways, where the
+     honest answer is that the card scrolls. */
+  .plan-card,
+  .suggest-card {
+    max-height: max(180px, calc(100dvh - var(--dock-h, 340px) - var(--target) - var(--space-5) - var(--space-3)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Whatever the label took, the card gives back, or it would grow past the
+     dock by exactly the height it was pushed down by. */
+  main.has-sample :is(.plan-card, .suggest-card) {
+    max-height: max(180px, calc(100dvh - var(--dock-h, 340px) - var(--target) - var(--sample-h) - var(--space-5) - var(--space-3)));
+  }
+  .keep-venue { justify-self: start; }
+
+  /* Once there is a venue this is all that is left of the card: one line, one
+     target, and the map back.
+
+     At full the panel is the screen, and the dock buttons ride up to exactly
+     where this line sits. It cannot shrink, being one line already, so it stands
+     down instead: everything on it is restated in the panel that is now covering
+     the map it was floating over. */
+  main:has(.bottom-dock[data-detent='full']) .plan-summary { display: none; }
+  .plan-summary button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    border: 0;
+    background: none;
+    color: var(--text);
+    text-align: left;
+  }
+  .plan-summary b {
+    overflow: hidden;
+    font: 650 var(--t-lead) / var(--leading-tight) var(--font-figure);
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The venue name gives up its width first: the time is a fixed short string
+     and cutting "Sat 1 Aug, 7:0" would be worse than an ellipsis on a name. */
+  .plan-summary span { flex: 0 0 auto; margin-left: auto; color: var(--text-muted); font-size: var(--t-sm); white-space: nowrap; }
+  .plan-summary em { flex: 0 0 auto; color: var(--accent); font-size: var(--t-sm); font-style: normal; }
+
+  .venue-picker { display: grid; gap: var(--space-3); }
+
+  /* Everything the app already knows about, under the thing you type into.
+     A row per source, each scrolling on its own, so ten friends never push the
+     saved places off the bottom of a card that is sitting on the map. */
+  .picker-sources { display: grid; gap: var(--space-2); }
+  .picker-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+  .picker-row-label {
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+  }
+  .picker-chips {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* A horizontal flick that runs out of chips stays in the row rather than
+       reaching the map behind it. */
+    overscroll-behavior-x: contain;
+  }
+  .picker-chips::-webkit-scrollbar { display: none; }
+  .picker-chips button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-inset);
+    color: var(--text);
+    font-size: var(--t-body);
+    white-space: nowrap;
+  }
+  /* Colour is identity everywhere else in the app, so a home is offered under
+     the same colour its route will be drawn in. The colour itself is inline:
+     it belongs to a friend, not to a stylesheet. */
+  .picker-chips i {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+  }
+  .pin-button { width: 100%; }
+
+  .search-results { max-height: 260px; overflow: auto; border-top: 1px solid var(--line); }
+  /* In the picker the list is one item among several rather than the bottom of
+     the card, so it gets an edge on all four sides. Shorter, too: this card is
+     sitting on the map and the sources have to stay in reach under it. */
+  .venue-picker .search-results {
+    max-height: 232px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .venue-picker .search-results button:last-child { border-bottom: 0; }
+  .search-results button {
+    display: grid;
+    gap: var(--space-1);
+    width: 100%;
+    min-height: var(--target);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--text);
+    font-size: var(--t-body);
+    text-align: left;
+  }
+  .search-results button span {
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    line-height: var(--leading-snug);
+  }
+
+  .search-note {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    line-height: var(--leading-body);
+  }
+  .inline-error {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: color-mix(in srgb, var(--danger-600) 26%, transparent);
+    color: var(--danger-ink);
+    font-size: var(--t-sm);
+    line-height: var(--leading-body);
+  }
+  .deep-search { border-top: 1px solid var(--line); }
+  .deep-search button { width: 100%; padding: 0 var(--space-4); text-align: left; justify-content: flex-start; }
+
+  /* Both notices predate the card having padding of its own, so inside the
+     picker they stop adding their own and the rule above the deep search goes:
+     a border with a gap over it is a stray line, not a division. */
+  .venue-picker .search-note { padding: 0; }
+  .venue-picker .inline-error { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); }
+  .venue-picker .deep-search { border-top: 0; }
+  .venue-picker .deep-search button { padding: 0; }
+
+  /* ======================================================================
+     The suggest card: one question, and an account of the wait
+     ====================================================================== */
+  /* One column since the objective dropdown died. It asked people to choose
+     between three scoring functions before they were allowed to see an answer,
+     which is a question about the implementation dressed as a question about
+     the evening. */
+  .suggest-card { display: grid; gap: var(--space-3); padding: var(--space-3); }
+  .suggest-controls { display: grid; gap: var(--space-2); }
+  .suggest-controls label {
+    display: grid;
+    gap: var(--space-1);
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+  .suggest-button { width: 100%; }
+
+  /* Three steps, each either done, running or waiting. The mark carries the
+     state as a shape as well as a colour, because "which one is happening" is
+     the entire content of this component. */
+  .stages ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .stages li {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text-muted);
+    font-size: var(--t-body);
+    line-height: var(--leading-snug);
+  }
+  .stage-mark {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+  }
+  .stages li[data-state='done'] { color: var(--text); }
+  .stages li[data-state='done'] .stage-mark { border-color: var(--accent); background: var(--accent); }
+  .stages li[data-state='active'] { color: var(--accent); }
+  .stages li[data-state='active'] .stage-mark {
+    border-color: var(--accent);
+    animation: stage-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes stage-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
+    50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 0%, transparent); }
+  }
+
+  .saved-flag {
+    padding: 2px var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--t-fine);
+    font-style: normal;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+  }
+
+  /* ======================================================================
+     Bottom dock and the verdict panel
+     ====================================================================== */
+  /* Height comes from --detent-h, which DetentPanel sets in pixels: peek, half
+     or full, or whatever a finger is currently holding it at. It used to be a
+     flat 52dvh, which is the wrong height for both of the things this panel
+     does. */
+  .bottom-dock {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Wrapping rather than clipping. Four buttons at a 44px target do not fit
+     across a 375px phone, and the last of them was being cut off the screen. */
+  .dock-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-2);
+    padding: 0 var(--space-3) var(--space-3);
+    pointer-events: none;
+  }
+  .dock-actions > * { pointer-events: auto; }
+  .meetup-actions,
+  .floating-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+  .floating-actions button,
+  .share-button,
+  .log-button { border-radius: var(--radius-pill); box-shadow: var(--shadow-float); }
+  /* Logged is a state, not an invitation. The filled accent belongs to the tap
+     that has not happened yet; once the evening is in the book the button
+     stands down to a marked, quieter shape that can still be pressed to take it
+     back out. */
+  .log-button.is-logged {
+    border-color: var(--accent);
+    background: var(--surface-raised);
+    color: var(--accent);
+  }
+
+  .results-panel {
+    flex: 0 0 auto;
+    height: var(--detent-h, 52dvh);
+    overflow: auto;
+    /* A flick that runs past the end of the list stays in the list rather than
+       dragging the page, which on a map that fills the screen reads as the map
+       jumping. */
+    overscroll-behavior: contain;
+    padding: 0 var(--space-4) max(var(--space-5), env(safe-area-inset-bottom));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-panel);
+    transition: height var(--duration) var(--ease);
+  }
+  /* A finger already animates the height. Transitioning it as well would put the
+     panel a frame or two behind wherever the thumb actually is. */
+  .bottom-dock[data-dragging] .results-panel { transition: none; }
+
+  /* The handle is a real control, not a decorative bar: it is the only thing on
+     the panel that can be dragged, so it gets a name, a focus ring and a
+     keyboard path. Sticky, because a handle you have to scroll back up to find
+     is not a handle. */
+  .detent-handle {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: calc(100% + var(--space-4) * 2);
+    min-height: var(--target);
+    margin: 0 calc(var(--space-4) * -1) var(--space-1);
+    padding: 0;
+    border: 0;
+    background: var(--surface);
+    /* Without this the browser claims the vertical drag for scrolling and the
+       gesture never reaches us. */
+    touch-action: none;
+  }
+  .detent-handle span {
+    width: 38px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--line-strong);
+    transition: background var(--duration-fast) var(--ease);
+  }
+  .detent-handle:hover span,
+  .detent-handle:active span { background: var(--text-muted); }
+
+  .metric-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: var(--space-2); align-items: end; }
+  /* How much room the hero figure has depends on the panel, which is full width
+     on a phone and a floating card of its own width on a desktop. Asking the
+     viewport got that right everywhere except the case in between: a 768px
+     tablet gives the card 399px, and "32 min" at 48px broke across two lines
+     under a rule that thought it had 768 to play with. */
+  .results-panel { container-type: inline-size; }
+  @container (max-width: 420px) {
+    .metric-row { grid-template-columns: 1fr 1fr; row-gap: var(--space-3); }
+    .metric-hero { grid-column: span 2; }
+  }
+  .metric-caption {
+    overflow: hidden;
+    margin: var(--space-2) 0 0;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    line-height: var(--leading-snug);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The figures are keyed on what they describe, so switching between two
+     compared candidates fades the new numbers in rather than swapping them under
+     the eye. Nothing else on the panel moves: the number is what changed. */
+  .metric-row .metric-value { animation: figure-in var(--duration) var(--ease) both; }
+  @keyframes figure-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ======================================================================
+     Compare
+     ====================================================================== */
+  /* Why this venue and not the other one, which is the question the old list of
+     five names could not answer: it showed one number each and deleted the other
+     four as soon as you tapped one. */
+  .ranking-note {
+    margin: var(--space-3) 0 var(--space-2);
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    line-height: var(--leading-snug);
+  }
+
+  /* Says whether the minutes above were measured for the hour in the plan or are
+     free-flow estimates. Muted while it is only telling you the numbers are what
+     they claim; warned when it is telling you they are not. */
+  .routing-note {
+    margin: var(--space-2) 0 0;
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    line-height: var(--leading-snug);
+  }
+
+  .routing-note.free-flow {
+    color: var(--danger-ink);
+  }
+
+  .compare {
+    margin-bottom: var(--space-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .compare-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-body);
+  }
+  .compare-table th { padding: 0; font-weight: 400; text-align: left; }
+  /* Bounded at both ends. Without the maximum, one venue called Equilibrium
+     Climbing Station sets the width of its column and pushes the two behind it
+     off the far side of a scroller nobody knows to scroll. */
+  .compare-table thead th { min-width: 116px; max-width: 176px; vertical-align: bottom; }
+  .compare-table thead th button {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    min-height: var(--target);
+    padding: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: none;
+    color: var(--text);
+    text-align: left;
+  }
+  .compare-table thead th b {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .compare-table thead th em {
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    font-style: normal;
+    white-space: nowrap;
+  }
+  .compare-rank {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface-inset);
+    color: var(--text-muted);
+    font: 650 var(--t-fine) / 1 var(--font-figure);
+  }
+  .compare-table .is-focused .compare-rank { background: var(--accent); color: var(--accent-ink); }
+  .compare-table .saved-flag { justify-self: start; }
+
+  /* The names stay put while the candidates scroll past them: a column of
+     minutes with the person scrolled off the left is a column of anonymous
+     numbers. */
+  .compare-corner,
+  .compare-person {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-right: var(--space-3);
+    background: var(--surface);
+  }
+  .compare-who { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+  .compare-who i {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-900) 30%, transparent);
+  }
+  .compare-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .compare-table td {
+    padding: var(--space-2);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .compare-table tbody th,
+  .compare-table tbody td { border-top: 1px solid var(--line); }
+  /* The worst trip is what the ranking is made of, so it is marked in every
+     column rather than only in the one being looked at. */
+  .compare-table td.is-worst { color: var(--text); font-weight: 600; }
+  .compare-table td.is-focused,
+  .compare-table thead th.is-focused button { background: var(--surface-inset); }
+
+  /* Wraps rather than squeezing: the venue name and its two links were being
+     compressed into a column barely wide enough for one word per line whenever
+     the origin toggle sat beside them. */
+  .results-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    /* The free-flow note used to sit under this and hold the list off it. */
+    margin: var(--space-3) 0;
+  }
+  .venue-links { flex-wrap: wrap; }
+  .venue-title { display: grid; gap: var(--space-1); min-width: 0; }
+  .venue-title b {
+    overflow: hidden;
+    font: 650 var(--t-lead) / var(--leading-tight) var(--font-figure);
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .venue-links { display: flex; align-items: center; gap: var(--space-4); }
+  .venue-links a { color: var(--accent); font-size: var(--t-sm); text-underline-offset: 3px; }
+  .danger-text { color: var(--danger-ink); }
+
+  .origin-toggle {
+    flex: 0 0 auto;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-inset);
+  }
+
+  .empty-state { display: grid; gap: var(--space-1); padding: var(--space-3) 0; }
+  .empty-state b { font: 650 var(--t-title) / var(--leading-tight) var(--font-figure); letter-spacing: var(--tracking-figure); }
+  .empty-state span { color: var(--text-muted); font-size: var(--t-body); line-height: var(--leading-body); }
+  /* An empty state that names the thing to do should also be the way to do it. */
+  .empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+
+  .route-results { display: grid; gap: var(--space-1); }
+  .route-result {
+    position: relative;
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    overflow: hidden;
+    font-size: var(--t-body);
+  }
+  .route-result .result-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--friend);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-900) 30%, transparent);
+  }
+  .route-result b { font-weight: 500; }
+  .route-detail {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .route-detail strong {
+    font-family: var(--font-figure);
+    font-optical-sizing: auto;
+    font-size: var(--t-title);
+    font-weight: 650;
+    letter-spacing: var(--tracking-figure);
+  }
+  .route-detail span { color: var(--text-muted); font-size: var(--t-sm); }
+  .route-detail em { color: var(--text-muted); font-size: var(--t-sm); font-style: normal; white-space: nowrap; }
+  .route-detail button {
+    padding: var(--space-2) 0;
+    border: 0;
+    background: none;
+    color: var(--danger-ink);
+    font-size: var(--t-sm);
+    text-decoration: underline;
+  }
+  .route-result i {
+    position: absolute;
+    left: 0;
+    bottom: 1px;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--friend);
+    opacity: 0.5;
+  }
+  .route-result.longest {
+    margin: 0 calc(var(--space-2) * -1);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+  }
+  .route-result.longest .route-detail strong { font-size: var(--t-figure); }
+  .route-nav-link {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: var(--target);
+    min-height: var(--target);
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+  }
+  .route-nav-link:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+  /* ======================================================================
+     Floating notices
+     ====================================================================== */
+  .pin-picker-note {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - var(--space-7));
+    border-radius: var(--radius-lg);
+    font-size: var(--t-sm);
+  }
+
+  /* Everything with something to say about the machinery, in one column just
+     above the dock. Above the dock rather than under the top bar, because the
+     queue notice used to sit at a fixed 152px, which was clear of the old
+     action card and straight through the middle of the one that replaced it.
+     Riding on --dock-h keeps the lot out of the way of whatever the card is
+     currently asking for.
+
+     A column because these are not exclusive. A partial log during a queue
+     wait, offline with a route still pending: separately positioned, which is
+     what they were, any two of them landed on top of each other. */
+  .notice-stack {
+    position: absolute;
+    z-index: 6;
+    left: 50%;
+    bottom: calc(var(--dock-h, 340px) + var(--space-2));
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    width: calc(100vw - var(--space-7));
+    max-width: 470px;
+    transform: translateX(-50%);
+    /* Text, not controls. The map keeps every pixel underneath them. */
+    pointer-events: none;
+  }
+  .notice-stack > * {
+    max-width: 100%;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-lg);
+    font-size: var(--t-sm);
+    line-height: var(--leading-snug);
+    text-align: center;
+  }
+  .queue-indicator {
+    border: 1px solid var(--line-strong);
+    background: var(--surface-raised);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  /* What logging will and will not record, said where the button is rather
+     than by disabling it and leaving somebody to guess. */
+  .log-note {
+    border: 1px solid var(--line-strong);
+    background: var(--surface-raised);
+    color: var(--text);
+  }
+  .offline-note {
+    background: var(--danger-600);
+    color: var(--paper-050);
+  }
+  .offline-note b { font-weight: 600; }
+  .pin-picker-note {
+    z-index: 12;
+    top: 152px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: var(--shadow-float);
+  }
+  .pin-picker-note b { font-weight: 500; }
+  .pin-picker-note button {
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--lime-900);
+    color: var(--lime-400);
+    font-size: var(--t-sm);
+  }
+
+  /* ======================================================================
+     Sheets
+     ====================================================================== */
+  .sheet-backdrop {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
+    display: flex;
+    align-items: end;
+    background: rgb(7 11 7 / 0.55);
+  }
+  .sheet {
+    width: 100%;
+    min-height: 310px;
+    max-height: 82dvh;
+    overflow: auto;
+    padding: var(--space-5) var(--space-4) max(var(--space-5), env(safe-area-inset-bottom));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .sheet h2 { margin: var(--space-1) 0 var(--space-2); font-size: var(--t-title); font-weight: 650; }
+  .sheet h3 { margin: 0 0 var(--space-1); font-size: var(--t-lead); font-weight: 650; }
+  .sheet p {
+    margin: 0 0 var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--t-body);
+    line-height: var(--leading-body);
+  }
+  /* Sheets carry sections now that six of them are three: the rule under a
+     subhead is what stops Balance reading as more of the friend list. */
+  .sheet-section { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .sheet-section h3 { margin-top: 0; }
+  .close { float: right; }
+
+  /* Whose turn it is. Two lines per person: the figure, which is the answer,
+     and what it was measured from underneath it. One row of four columns was
+     what this was, and at 320px the minutes and the total fought over the same
+     80 pixels until one of them lost its letters. */
+  .turn-row {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-2);
+    align-items: center;
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--line);
+    font-size: var(--t-body);
+  }
+  .turn-row > span:first-child {
+    grid-row: span 2;
+    align-self: start;
+    width: 12px;
+    height: 12px;
+    margin-top: var(--space-1);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-900) 30%, transparent);
+  }
+  .turn-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .turn-row strong {
+    justify-self: end;
+    font: 650 var(--t-lead) / 1 var(--font-figure);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-figure);
+  }
+  /* The one row the section exists to point at. */
+  .turn-row strong.is-due { color: var(--accent); }
+  .turn-row em {
+    grid-column: 2 / -1;
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    font-style: normal;
+  }
+  .empty-sheet { margin-top: var(--space-6) !important; }
+
+  /* The mark on a person who does not exist, wherever they are still listed. */
+  .sample-tag {
+    grid-column: 3;
+    grid-row: span 2;
+    align-self: center;
+    padding: 2px var(--space-2);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-pill);
+    color: var(--accent);
+    font-size: var(--t-fine);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .sample-hint { margin-bottom: var(--space-3) !important; }
+
+  /* A group with nobody in it. The seed list is what this app used to have
+     instead of this screen, and it is one tap away rather than gone. */
+  .empty-sheet-state { display: grid; gap: var(--space-2); margin: var(--space-5) 0; }
+  .empty-sheet-state b { font: 650 var(--t-title) / var(--leading-tight) var(--font-figure); letter-spacing: var(--tracking-figure); }
+  .empty-sheet-state p { margin-bottom: var(--space-2) !important; }
+
+  .sheet-actions { display: grid; gap: var(--space-2); }
+
+  .group-sheet { min-height: 390px; }
+  .friend-list { display: grid; gap: var(--space-1); margin: var(--space-3) 0; }
+  .friend-list button {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: var(--t-body);
+    text-align: left;
+  }
+  .friend-list span {
+    grid-row: span 2;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-900) 30%, transparent);
+  }
+  .friend-list em {
+    grid-column: 2;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: var(--t-sm);
+    font-style: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sheet-form { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+  .sheet-form label { display: grid; gap: var(--space-1); color: var(--text-muted); font-size: var(--t-sm); }
+  .sheet-form fieldset {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .sheet-form legend { padding: 0 var(--space-1); color: var(--text-muted); font-size: var(--t-sm); }
+  .home-search { width: 100%; }
+
+  .colour-palette { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .colour-palette button {
+    width: var(--target);
+    height: var(--target);
+    border: 3px solid transparent;
+    border-radius: 50%;
+    background-clip: content-box;
+    padding: 3px;
+  }
+  .colour-palette button.selected { border-color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+  .colour-palette button:disabled { opacity: 0.25; }
+
+  .kind-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .kind-choices button {
+    min-height: var(--target);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--t-sm);
+  }
+  .kind-choices button.selected { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  .home-preview {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    color: var(--text);
+    font-size: var(--t-sm);
+  }
+  .home-preview b { font-weight: 600; line-height: var(--leading-snug); }
+  .home-preview span { color: var(--text-muted); }
+  .home-preview em { color: var(--danger-ink); font-style: normal; line-height: var(--leading-snug); }
+
+  .form-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .confirm-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--danger-100);
+    color: var(--danger-600);
+    font-size: var(--t-sm);
+  }
+  .confirm-row span { flex: 1 1 140px; line-height: var(--leading-snug); }
+
+  .place-list { display: grid; gap: var(--space-1); }
+  .place-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+  }
+  .place-pick {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    min-height: var(--target);
+    align-content: center;
+    border: 0;
+    background: none;
+    color: var(--text);
+    text-align: left;
+  }
+  .place-pick b { font-size: var(--t-body); font-weight: 500; }
+  .place-pick em { color: var(--text-muted); font-size: var(--t-sm); font-style: normal; }
+
+  /* ======================================================================
+     Invite
+     ====================================================================== */
+  /* The verdict arrives on paper, on the same night ground the map sits on. On
+     the planner that material change separates the answer from the machinery
+     that produced it; here there is no machinery, so the card is the whole
+     screen and reads as a thing that was handed to you. */
+  main.invite {
+    display: grid;
+    /* minmax(0, 1fr) rather than the default auto track. An auto track is sized
+       by its content, so at 320px, which is what 640px at 200% zoom comes to,
+       one unshrinkable row pushed the whole page wider than the viewport and
+       gave a document that scrolls sideways. */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    height: auto;
+    min-height: 100dvh;
+    /* The planner's main clips, because it is a map with furniture over it.
+       This one is a document and has to reach 200% zoom without losing its
+       bottom half. */
+    overflow: auto;
+    padding: var(--space-5) var(--space-4) var(--space-8);
+    background: var(--night-900);
+  }
+
+  .invite-card {
+    display: grid;
+    gap: var(--space-5);
+    width: min(520px, 100%);
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .invite-head { display: grid; gap: var(--space-2); }
+  .invite-label {
+    color: var(--text-muted);
+    font-size: var(--t-fine);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  /* The venue is the second loudest thing on the card. The loudest is your own
+     trip, which is the number the whole app exists to produce. */
+  .invite-card h1 { font-size: var(--t-figure); font-weight: 650; }
+  .invite-when { font-family: var(--font-figure); font-size: var(--t-lead); }
+
+  .invite-trip { display: grid; gap: var(--space-1); }
+  .invite-fair {
+    color: var(--text-muted);
+    font-size: var(--t-body);
+    line-height: var(--leading-snug);
+  }
+
+  .invite-go { text-decoration: none; }
+
+  .invite-people { display: grid; gap: var(--space-2); }
+  .invite-people ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  /* Wraps rather than clipping, and only when it has to: at 360 a row holds a
+     swatch, a name, the You pill and the minutes on one line, and below that the
+     minutes drop under the name instead of the name losing its last letters. */
+  .invite-people button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    width: 100%;
+    padding-block: var(--space-2);
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    color: var(--text);
+    font-size: var(--t-body);
+    text-align: left;
+  }
+  /* Colour is identity everywhere else in this app, and the invite carries the
+     palette index so the person who was a rose line on the organiser's map is a
+     rose swatch here. An index we cannot resolve falls back to a plain one
+     rather than borrowing somebody else's. */
+  .invite-people i {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-pill);
+  }
+  /* Basis 6ch, not auto. On auto the name's full width decides where the row
+     breaks, so it was the name that dropped to a second line and left the
+     swatch sitting alone on the first. The minutes drop instead. */
+  .invite-people b { flex: 1 1 6ch; min-width: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  .invite-people em {
+    flex: 0 0 auto;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--t-fine);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .invite-people strong {
+    flex: 0 0 auto;
+    font-family: var(--font-figure);
+    font-size: var(--t-lead);
+    font-weight: 650;
+    letter-spacing: var(--tracking-figure);
+  }
+  .invite-people .is-me { border-color: var(--accent); background: var(--surface-raised); }
+
+  .invite-foot { display: grid; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .invite-foot p { color: var(--text-muted); font-size: var(--t-sm); line-height: var(--leading-snug); }
+  .invite-foot .btn-link { justify-self: start; }
+}
+
+@layer utilities {
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .chip-name { display: inline; }
+    /* The invite is a card on an empty field once there is room for one, so it
+       gets room above it rather than sitting against the top edge. */
+    main.invite { padding-top: var(--space-8); }
+    /* The label belongs to the card under it, so it stops where the card does
+       rather than running the width of the screen. */
+    .action-card,
+    .sample-strip { width: 470px; right: auto; }
+    .bottom-dock {
+      left: auto;
+      right: var(--space-5);
+      bottom: var(--space-5);
+      width: min(490px, 52vw);
+      max-height: calc(100dvh - var(--space-8));
+    }
+    /* A floating card has no bottom edge to grow from, so the detent becomes a
+       ceiling and the panel is only as tall as it needs to be. The handle still
+       raises and lowers that ceiling. */
+    .results-panel {
+      flex: 0 1 auto;
+      height: auto;
+      max-height: var(--detent-h, 53dvh);
+      border-radius: var(--radius-lg);
+      transition: max-height var(--duration) var(--ease);
+    }
+    .bottom-dock[data-dragging] .results-panel { transition: none; }
+    .dock-actions { padding: 0 0 var(--space-3); }
+  }
+
+  @media (max-width: 420px) {
+    .results-toolbar { flex-direction: column; }
+    .origin-toggle { align-self: stretch; }
+    .origin-toggle button { flex: 1; justify-content: center; text-align: center; }
+    .route-detail span { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
