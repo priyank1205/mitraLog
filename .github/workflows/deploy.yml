@@ -26,12 +26,15 @@ jobs:
       - run: npm ci
       - run: npm test
       # Baked into the bundle, because a static site has nowhere else to put it.
-      # A browser Maps key is visible wherever it lives, so this one must carry an
-      # HTTP referrer restriction for the Pages domain. With the secret unset the
-      # build still succeeds and the app falls back to free-flow OSRM times.
+      # A browser Maps key is visible wherever it lives, so these must carry an
+      # HTTP referrer restriction for the Pages domain. With the secrets unset the
+      # build still succeeds: times fall back to free-flow OSRM and place search
+      # falls back to the OpenStreetMap geocoders. One key with both APIs enabled
+      # can be set as GOOGLE_ROUTES_KEY alone; Places falls back to it.
       - run: npm run build
         env:
           VITE_GOOGLE_ROUTES_KEY: ${{ secrets.GOOGLE_ROUTES_KEY }}
+          VITE_GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

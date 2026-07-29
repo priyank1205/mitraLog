@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatBytes } from '../services/format'
+import { placesApiKey, placesKeySource, setPlacesApiKey } from '../services/placesKey'
 import { keySource, routesApiKey, setRoutesApiKey } from '../services/routesKey'
 import { Sheet } from './Sheet'
 import { Button } from './ui/Button'
@@ -20,7 +21,10 @@ export function AboutSheet({ cacheBytes, onClearCache, onReset, onClose }: Props
   const [confirmingReset, setConfirmingReset] = useState(false)
   const [key, setKey] = useState(() => (keySource() === 'device' ? routesApiKey() : ''))
   const [savedKey, setSavedKey] = useState(false)
+  const [placesKey, setPlacesKey] = useState(() => (placesKeySource() === 'device' ? placesApiKey() : ''))
+  const [savedPlacesKey, setSavedPlacesKey] = useState(false)
   const source = keySource()
+  const placesSource = placesKeySource()
 
   const applyKey = () => {
     setRoutesApiKey(key)
@@ -29,6 +33,18 @@ export function AboutSheet({ cacheBytes, onClearCache, onReset, onClose }: Props
     // a moment ago, and there is no honest way to relabel them in place.
     window.location.reload()
   }
+
+  // No reload for this one. Nothing on screen was produced by the place search,
+  // so there is nothing standing behind it that would become a lie; the next
+  // keystroke in a search box picks the new key up.
+  const applyPlacesKey = () => {
+    setPlacesApiKey(placesKey)
+    setSavedPlacesKey(true)
+  }
+
+  const placesPlaceholder = placesSource === 'build' ? 'Using the built-in key'
+    : placesSource === 'routes' ? 'Using the Routes key above'
+    : 'AIza…'
 
   return <Sheet
     title="About and data"
@@ -66,6 +82,38 @@ export function AboutSheet({ cacheBytes, onClearCache, onReset, onClose }: Props
     </div>
 
     <div className="sheet-section">
+      <h3>Searching for places</h3>
+      <p>
+        {placesSource === 'none'
+          ? 'Without a key, venue and address search comes from the free OpenStreetMap geocoders. They are thin on Indian shops, restaurants and apartment blocks, which is why there is a slower "search harder" pass behind the results.'
+          : 'Venue and address search comes from Google Places, so what you type completes against the same index the Google Maps app searches. If Google refuses the key, search quietly falls back to the free OpenStreetMap geocoders.'}
+      </p>
+      <p>
+        {placesSource === 'routes'
+          ? 'The Routes key above is being used for this too. That works if Places API (New) is enabled on it; otherwise put a separate key here.'
+          : 'A key here is stored on this device only and is used for this browser’s requests.'}
+        {placesSource === 'build' && ' This app was built with one already, so leaving the box empty is fine.'}
+      </p>
+      <Field
+        label="Google Places API key"
+        hint="Needs Places API (New) enabled. Restrict it to this site's referrer: a key in a web page is always visible, so the restriction is what protects it, not secrecy."
+      >
+        {(props) => <input
+          {...props}
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          value={placesKey}
+          placeholder={placesPlaceholder}
+          onChange={(event) => { setPlacesKey(event.target.value); setSavedPlacesKey(false) }}
+        />}
+      </Field>
+      <div className="sheet-actions">
+        <Button onClick={applyPlacesKey} disabled={savedPlacesKey}>{savedPlacesKey ? 'Saved' : 'Save key'}</Button>
+      </div>
+    </div>
+
+    <div className="sheet-section">
       <h3>Cached routes</h3>
       <p>
         Free-flow routes are cached permanently, because homes do not move. This is what makes
@@ -86,6 +134,7 @@ export function AboutSheet({ cacheBytes, onClearCache, onReset, onClose }: Props
       <h3>Sources</h3>
       <p>
         {source === 'none' ? 'Driving times from OSRM, free flow and without traffic.' : 'Driving times from the Google Routes API, with traffic for the chosen departure time.'}
+        {placesSource === 'none' ? ' Place search from Photon and Nominatim.' : ' Place search from Google Places.'}
         {' '}Map tiles and place data © OpenStreetMap contributors. Personal, non-commercial use only.
       </p>
     </div>

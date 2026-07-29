@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
-import { searchPlaces, searchPlacesDeep } from '../services/geocode'
+import { useState } from 'react'
+import { usePlaceSearch } from '../hooks/usePlaceSearch'
+import { searchPlacesDeep } from '../services/geocode'
+import type { PlaceSuggestion } from '../services/placeSearch'
 import type { Friend, PlaceCandidate, Venue } from '../types'
 import { Button } from './ui/Button'
 import { Field } from './ui/Field'
 
-type SearchState = 'idle' | 'loading' | 'empty' | 'error' | 'results'
 type DeepState = 'idle' | 'loading' | 'done' | 'error'
 
 type Props = {
@@ -18,6 +19,8 @@ type Props = {
 const placeVenue = (place: PlaceCandidate): Venue =>
   ({ id: place.id, name: place.name, lat: place.lat, lng: place.lng, kind: 'other', saved: false })
 
+const coordKey = (place: { lat: number; lng: number }) => `${place.lat.toFixed(4)},${place.lng.toFixed(4)}`
+
 // One place to answer one question: where are we meeting.
 //
 // There were five answers to it and they were scattered across the screen. A
@@ -29,37 +32,25 @@ const placeVenue = (place: PlaceCandidate): Venue =>
 // The order is deliberate. Search first, because that is what somebody with a
 // place in mind reaches for. The things you have already told us about
 // underneath, because that is what somebody without one reaches for. The map
-// last, because it is the answer for a place OpenStreetMap has never heard of,
-// and that is the rarest case even if it is the most reliable one.
+// last, because it is the answer for a place no search has ever heard of, and
+// that is the rarest case even if it is the most reliable one.
 export function VenuePicker({ friends, savedPlaces, onChoose, onChooseHome, onPickOnMap }: Props) {
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<PlaceCandidate[]>([])
-  const [state, setState] = useState<SearchState>('idle')
+  const { query, setQuery, results, state, source, resolvingId, resolveError, choose, addResults } = usePlaceSearch()
   const [deep, setDeep] = useState<DeepState>('idle')
 
-  useEffect(() => {
-    let alive = true
-    setDeep('idle')
-    if (!query.trim()) { setResults([]); setState('idle'); return }
-    setState('loading')
-    const timer = window.setTimeout(() => {
-      searchPlaces(query).then((places) => {
-        if (!alive) return
-        setResults(places)
-        setState(places.length ? 'results' : 'empty')
-      }).catch(() => { if (alive) { setResults([]); setState('error') } })
-    }, 400)
-    return () => { alive = false; window.clearTimeout(timer) }
-  }, [query])
+  const pick = async (suggestion: PlaceSuggestion) => {
+    const place = await choose(suggestion)
+    if (place) onChoose(placeVenue(place))
+  }
 
   const runDeepSearch = async () => {
     setDeep('loading')
     try {
       const found = await searchPlacesDeep(query)
-      const known = new Set(results.map((place) => `${place.lat.toFixed(4)},${place.lng.toFixed(4)}`))
-      const extra = found.filter((place) => !known.has(`${place.lat.toFixed(4)},${place.lng.toFixed(4)}`))
-      setResults((current) => [...current, ...extra])
-      if (extra.length) setState('results')
+      const known = new Set(results.flatMap((place) => place.point ? [coordKey(place.point)] : []))
+      addResults(found
+        .filter((place) => !known.has(coordKey(place)))
+        .map((place) => ({ id: place.id, name: place.name, address: place.address, point: { lat: place.lat, lng: place.lng } })))
       setDeep('done')
     } catch {
       setDeep('error')
@@ -72,7 +63,7 @@ export function VenuePicker({ friends, savedPlaces, onChoose, onChooseHome, onPi
         {...props}
         type="search"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => { setQuery(event.target.value); setDeep('idle') }}
         placeholder="Search for a venue"
       />}
     </Field>
@@ -81,15 +72,24 @@ export function VenuePicker({ friends, savedPlaces, onChoose, onChooseHome, onPi
     {state === 'empty' && <p className="search-note">Nothing found for that.</p>}
     {state === 'error' && <p className="inline-error">Search is unavailable. Try a saved place, or drop a pin on the map.</p>}
     {state === 'results' && <div className="search-results">
-      {results.map((result) => <button key={result.id} type="button" onClick={() => onChoose(placeVenue(result))}>
+      {results.map((result) => <button
+        key={result.id}
+        type="button"
+        disabled={Boolean(resolvingId)}
+        onClick={() => void pick(result)}
+      >
         <b>{result.name}</b>
-        <span>{result.address}</span>
+        <span>{resolvingId === result.id ? 'Looking that up…' : result.address}</span>
       </button>)}
     </div>}
+    {resolveError && <p className="inline-error">{resolveError}</p>}
 
-    {/* Deep search stays behind a deliberate tap and says what it costs. It is
-        15 to 20 seconds of a free server's time and it sometimes gives up. */}
-    {(state === 'empty' || state === 'results') && <div className="deep-search">
+    {/* Deep search is a scan of OpenStreetMap, so it is only an answer to
+        "not there?" when OpenStreetMap is what answered. It stays behind a
+        deliberate tap and says what it costs: 15 to 20 seconds of a free
+        server's time, and it sometimes gives up. Google's autocomplete already
+        covers the ground it was built to cover. */}
+    {source === 'osm' && (state === 'empty' || state === 'results') && <div className="deep-search">
       {deep === 'idle' && <button type="button" onClick={runDeepSearch}>Not there? Search harder, takes about 20 seconds</button>}
       {deep === 'loading' && <p className="search-note">Matching that text against every named venue in Bengaluru. This is slow, and it sometimes gives up.</p>}
       {deep === 'done' && <p className="search-note">That is everything OpenStreetMap has under that name. If it is still missing, drop a pin on the map and save the place yourself.</p>}

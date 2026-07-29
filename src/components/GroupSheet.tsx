@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { usePlaceSearch } from '../hooks/usePlaceSearch'
 import { formatMinutes } from '../services/format'
 import { FRIEND_COLOUR_NAMES } from '../config/palette'
 import { FRIEND_COLOURS, isBengaluru } from '../services/friendsStore'
-import { searchPlaces } from '../services/geocode'
 import { describeStanding, offsetFigure, standingOf, type Balance } from '../services/ledger'
-import type { Friend, PlaceCandidate } from '../types'
+import type { PlaceSuggestion } from '../services/placeSearch'
+import type { Friend } from '../types'
 import { Sheet } from './Sheet'
 import { Button } from './ui/Button'
 
@@ -30,8 +31,6 @@ type Props = {
   onClose: () => void
 }
 
-type SearchState = 'idle' | 'loading' | 'empty' | 'error' | 'results'
-
 const hasHome = (draft: FriendDraft) => Boolean(draft.home.label)
 
 // One sheet for the group: who is in it, what the meetups have cost each of
@@ -44,26 +43,10 @@ export function GroupSheet({
   friends, balances, hasHistory, sampleIds, draft, importError,
   onDraftChange, onEdit, onSave, onDelete, onRemoveSample, onRestoreSample, onPickOnMap, onExport, onImport, onClose,
 }: Props) {
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<PlaceCandidate[]>([])
-  const [state, setState] = useState<SearchState>('idle')
+  const { query, setQuery, results, state, resolvingId, resolveError, choose, reset } = usePlaceSearch()
   const [changingHome, setChangingHome] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const importInput = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    let alive = true
-    if (!query.trim()) { setResults([]); setState('idle'); return }
-    setState('loading')
-    const timer = window.setTimeout(() => {
-      searchPlaces(query).then((places) => {
-        if (!alive) return
-        setResults(places)
-        setState(places.length ? 'results' : 'empty')
-      }).catch(() => { if (alive) { setResults([]); setState('error') } })
-    }, 400)
-    return () => { alive = false; window.clearTimeout(timer) }
-  }, [query])
 
   if (!draft) {
     const sample = new Set(sampleIds)
@@ -162,9 +145,15 @@ export function GroupSheet({
   const canSave = Boolean(name) && hasHome(draft) && !duplicateName
   const showSearch = changingHome || !hasHome(draft)
 
-  const chooseHome = (place: PlaceCandidate) => {
+  // Autocomplete hands back a name and an id; where it actually is arrives on
+  // selection. Nothing is written to the draft until that lands, so a lookup
+  // that fails leaves the previous home alone rather than blanking it.
+  const chooseHome = async (suggestion: PlaceSuggestion) => {
+    const place = await choose(suggestion)
+    if (!place) return
     onDraftChange({ ...draft, home: { lat: place.lat, lng: place.lng, label: place.address } })
-    setQuery(''); setResults([]); setState('idle'); setChangingHome(false)
+    reset()
+    setChangingHome(false)
   }
 
   return <Sheet title={draft.id ? `Edit ${draft.name || 'friend'}` : 'Add friend'} onClose={onClose} className="group-sheet">
@@ -187,12 +176,19 @@ export function GroupSheet({
           {state === 'empty' && <p className="search-note">Nothing found. Drop a pin on the map instead.</p>}
           {state === 'error' && <p className="field-error">Search is unavailable. Drop a pin on the map instead.</p>}
           {state === 'results' && <div className="search-results">
-            {results.map((place) => <button key={place.id} type="button" onClick={() => chooseHome(place)}>
-              <b>{place.name}</b><span>{place.address}</span>
+            {results.map((place) => <button
+              key={place.id}
+              type="button"
+              disabled={Boolean(resolvingId)}
+              onClick={() => void chooseHome(place)}
+            >
+              <b>{place.name}</b>
+              <span>{resolvingId === place.id ? 'Looking that up…' : place.address}</span>
             </button>)}
           </div>}
+          {resolveError && <p className="field-error">{resolveError}</p>}
           <Button onClick={onPickOnMap}>Drop a pin on the map</Button>
-          {changingHome && <Button variant="link" onClick={() => { setChangingHome(false); setQuery('') }}>Keep the current home</Button>}
+          {changingHome && <Button variant="link" onClick={() => { setChangingHome(false); reset() }}>Keep the current home</Button>}
         </>}
       </fieldset>
 
